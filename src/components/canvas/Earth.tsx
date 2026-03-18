@@ -43,6 +43,7 @@ const EarthCanvas = () => {
       <Suspense fallback={<CanvasLoader />}>
         <OrbitControls
           autoRotate={!isMobile}
+          enableRotate={false}
           enablePan={false}
           enableZoom={false}
           maxPolarAngle={Math.PI / 2}
