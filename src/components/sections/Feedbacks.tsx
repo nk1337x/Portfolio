@@ -50,6 +50,7 @@ const FeedbackCard: React.FC<TTestimonial> = ({
 type PreviewCertificate = Pick<TTestimonial, "name" | "image">;
 
 const Feedbacks = () => {
+  const [isMobile, setIsMobile] = useState(false);
   const [selectedCertificate, setSelectedCertificate] =
     useState<PreviewCertificate | null>(null);
 
@@ -66,15 +67,31 @@ const Feedbacks = () => {
     };
   }, []);
 
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 640px)");
+    setIsMobile(mediaQuery.matches);
+
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+    };
+
+    mediaQuery.addEventListener("change", onChange);
+    return () => mediaQuery.removeEventListener("change", onChange);
+  }, []);
+
   return (
     <div className="bg-black-100 relative left-1/2 mt-12 w-[100dvw] -translate-x-1/2 overflow-x-clip px-2 py-2 sm:px-4 sm:py-4">
       <div className={`${styles.padding} bg-tertiary min-h-[300px] rounded-2xl`}>
         <Header useMotion={true} {...config.sections.feedbacks} />
       </div>
       <div className={`${styles.paddingX} -mt-20 pb-14`}>
-        <div className={`certificate-train ${selectedCertificate ? "paused" : ""}`}>
+        <div
+          className={`certificate-train ${selectedCertificate ? "paused" : ""} ${
+            isMobile ? "certificate-train-mobile hide-scrollbar" : ""
+          }`}
+        >
           <div className="certificate-track">
-            {[0, 1].map((segment) => (
+            {(isMobile ? [0] : [0, 1]).map((segment) => (
               <div className="certificate-segment" key={`segment-${segment}`}>
                 {testimonials.map((cert, index) => (
                   <motion.div

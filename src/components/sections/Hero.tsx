@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import nidhinPolyart from "../../assets/nidhin_polyart.jpeg";
 import codImage from "../../assets/Cod.png";
@@ -6,7 +6,20 @@ import codImage from "../../assets/Cod.png";
 const Hero = () => {
   const [isHovering, setIsHovering] = useState(false);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50 });
+  const [isMobile, setIsMobile] = useState(false);
   const spotlightRadius = "clamp(90px, 11vw, 170px)";
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 640px)");
+    setIsMobile(mediaQuery.matches);
+
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+    };
+
+    mediaQuery.addEventListener("change", onChange);
+    return () => mediaQuery.removeEventListener("change", onChange);
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -19,9 +32,11 @@ const Hero = () => {
     <section className={`relative mx-auto h-screen w-full`}>
       <div
         className="absolute inset-0 overflow-hidden"
-        onPointerEnter={() => setIsHovering(true)}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={() => setIsHovering(false)}
+        onPointerEnter={() => !isMobile && setIsHovering(true)}
+        onPointerMove={(e) => {
+          if (!isMobile) handlePointerMove(e);
+        }}
+        onPointerLeave={() => !isMobile && setIsHovering(false)}
       >
         <img
           src={nidhinPolyart}
@@ -30,17 +45,19 @@ const Hero = () => {
           loading="eager"
         />
 
-        <img
-          src={codImage}
-          alt="Nidhin cod portrait"
-          className="absolute inset-0 h-full w-full object-cover"
-          style={{
-            clipPath: `circle(${isHovering ? spotlightRadius : "0px"} at ${spotlight.x}% ${spotlight.y}%)`,
-            opacity: isHovering ? 1 : 0,
-            transition: "opacity 90ms linear",
-            willChange: "clip-path, opacity",
-          }}
-        />
+        {!isMobile && (
+          <img
+            src={codImage}
+            alt="Nidhin cod portrait"
+            className="absolute inset-0 h-full w-full object-cover"
+            style={{
+              clipPath: `circle(${isHovering ? spotlightRadius : "0px"} at ${spotlight.x}% ${spotlight.y}%)`,
+              opacity: isHovering ? 1 : 0,
+              transition: "opacity 90ms linear",
+              willChange: "clip-path, opacity",
+            }}
+          />
+        )}
 
       </div>
 

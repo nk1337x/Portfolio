@@ -95,6 +95,22 @@ body {
   animation-play-state: paused;
 }
 
+@media (max-width: 640px) {
+  .certificate-train-mobile {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .certificate-train-mobile .certificate-track {
+    animation: none;
+  }
+
+  .certificate-train-mobile .certificate-segment {
+    padding-right: 0;
+  }
+}
+
 @keyframes certificateTrain {
   from {
     transform: translateX(0);

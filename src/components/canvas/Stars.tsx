@@ -1,13 +1,12 @@
-import { useState, useRef, Suspense } from "react";
+import { useState, useRef, Suspense, useEffect } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial, Preload } from "@react-three/drei";
 import { random } from "maath";
-import { TypedArray } from "three";
 
-const Stars = (props: any) => {
-  const ref = useRef<THREE.Points>();
-  const [sphere] = useState<TypedArray>(() =>
-    random.inSphere(new Float32Array(5001), { radius: 1.2 })
+const Stars = ({ count = 5001, ...props }: { count?: number; [key: string]: any }) => {
+  const ref = useRef<THREE.Points | null>(null);
+  const [sphere] = useState<Float32Array>(() =>
+    random.inSphere(new Float32Array(count), { radius: 1.2 }) as Float32Array
   );
 
   useFrame((_state, delta) => {
@@ -33,11 +32,25 @@ const Stars = (props: any) => {
 };
 
 const StarsCanvas = () => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 640px)");
+    setIsMobile(mediaQuery.matches);
+
+    const onChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+    };
+
+    mediaQuery.addEventListener("change", onChange);
+    return () => mediaQuery.removeEventListener("change", onChange);
+  }, []);
+
   return (
     <div className="absolute inset-0 z-[-1] h-auto w-full">
-      <Canvas camera={{ position: [0, 0, 1] }}>
+      <Canvas dpr={isMobile ? [1, 1] : [1, 2]} camera={{ position: [0, 0, 1] }}>
         <Suspense fallback={null}>
-          <Stars />
+          <Stars count={isMobile ? 2600 : 5001} />
         </Suspense>
 
         <Preload all />
